@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/session";
+import { getAbout, getSlides } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { imgSrc } from "@/lib/queries";
 import { addToCart } from "@/lib/actions";
@@ -67,6 +68,7 @@ export default async function Home() {
   const session = await getSession();
   if (!session.isLoggedIn || !session.userId) redirect("/Login");
   if (session.role == "admin") redirect("/Dashboard");
+  const [slides, about] = await Promise.all([getSlides(), getAbout()]);
 
   const ms: M[] = await prisma.menu.findMany({ where: { avail: true }, orderBy: { id: "asc" } });
   const food = ms.filter((m) => m.cat === "food");
@@ -75,7 +77,7 @@ export default async function Home() {
   return (
     <>
     <TopNavbar />
-    <TheCarousel />
+    <TheCarousel slides={slides} />
     <section id="foodmenu" className="py-5 kn-section-menu">
       <div className="container">
         <div className="text-center mb-5">
